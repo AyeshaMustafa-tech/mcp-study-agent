@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Study Task Agent</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:600px;margin:2rem auto;padding:0 1rem;background:#f6f5fb;color:#1c1533}
+form{display:flex;gap:.5rem}
+input{flex:1;padding:.7rem;border:1px solid #ccc;border-radius:8px}
+button{padding:.7rem 1rem;border:0;border-radius:8px;background:#5b3fd1;color:#fff}
+#reply{white-space:pre-wrap}
+li{margin:.4rem 0}
+</style>
+</head>
+<body>
+<h1>Study Task Agent</h1>
+<p>Try: "Add a task to revise MCP due 2027-01-05" or "What is pending?"</p>
+<form id="f"><input id="m" required placeholder="Ask the agent"><button>Send</button></form>
+<p id="reply"></p>
+<h2>Tasks</h2>
+<ul id="list"></ul>
+<script>
+const $ = id => document.getElementById(id);
+async function load() {
+  const tasks = await (await fetch('/api/tasks')).json();
+  $('list').replaceChildren(...tasks.map(t => {
+    const li = document.createElement('li');
+    li.textContent = `#${t.id} ${t.title} (due ${t.due}) ${t.done ? '✅' : ''}`;
+    return li;
+  }));
+}
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  $('reply').textContent = 'Thinking…';
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message: $('m').value})});
+    const d = await r.json();
+    $('reply').textContent = r.ok ? `${d.reply}\n\nMCP tools used: ${d.tools_used.join(', ') || 'none'}` : d.detail;
+  } catch { $('reply').textContent = 'Could not reach the server.'; }
+  load();
+};
+load();
+</script>
+</body>
+</html>
