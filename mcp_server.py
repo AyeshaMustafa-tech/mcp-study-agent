@@ -4,7 +4,7 @@ import os
 import httpx
 from mcp.server.fastmcp import FastMCP
 
-API = f"http://127.0.0.1:{os.getenv('PORT', '8000')}/api"
+API = os.getenv("API_URL", f"http://127.0.0.1:{os.getenv('PORT', '8000')}/api")
 mcp = FastMCP("study-tasks")
 
 
