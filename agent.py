@@ -27,7 +27,7 @@ async def run_agent(message: str) -> dict:
             messages = [
                 {"role": "system", "content":
                     f"You are a study task assistant. Today is {date.today()}. "
-                    "Use the tools for anything about tasks. Reply briefly."},
+                    "Use the tools for anything about tasks. Reply briefly in plain text."},
                 {"role": "user", "content": message}]
             used = []
             for _ in range(5):   # limit on tool rounds
